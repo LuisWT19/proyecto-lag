@@ -1,6 +1,8 @@
 'use client';
 
-import { formatearLargoTallo } from '@/data/catalogoMock';
+import Image from 'next/image';
+import { formatearLargoTallo } from '@/lib/catalogo';
+import { getFlowerImageUrl } from '@/lib/cloudinary';
 import { Producto } from '@/types/catalogo';
 
 interface TarjetaProductoProps {
@@ -17,18 +19,32 @@ export function TarjetaProducto({
   onToggleCotizacion,
 }: TarjetaProductoProps) {
   const etiquetaTallo = formatearLargoTallo(producto);
+  const tieneFoto = Boolean(producto.imagen_public_id || producto.imagen_url);
+  const fotoUrl = getFlowerImageUrl(producto, { width: 720, height: 480 });
 
   return (
     <article className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-emerald-800/40 hover:shadow-md">
       <div>
-        <div className="mb-4 flex h-36 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-stone-800 p-4 text-center text-amber-50">
-          <div>
-            <p className="text-[11px] uppercase tracking-widest text-emerald-200">
-              {nombreCategoria}
-            </p>
-            <p className="mt-1 text-lg font-semibold">{producto.nombre}</p>
-            <p className="text-xs text-stone-300">{producto.variedad ?? 'Estándar'}</p>
-          </div>
+        <div className="relative mb-4 flex h-36 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-stone-800 p-4 text-center text-amber-50">
+          {tieneFoto ? (
+            <Image
+              src={fotoUrl}
+              alt={`${producto.nombre} - Finca LAG`}
+              fill
+              sizes="(max-width: 1024px) 100vw, 33vw"
+              className="object-cover"
+            />
+          ) : (
+            <div>
+              <p className="text-[11px] uppercase tracking-widest text-emerald-200">
+                {nombreCategoria}
+              </p>
+              <p className="mt-1 text-lg font-semibold">{producto.nombre}</p>
+              <p className="text-xs text-stone-300">
+                {producto.variedad ?? 'Estándar'}
+              </p>
+            </div>
+          )}
         </div>
 
         <div className="flex items-start justify-between gap-2">

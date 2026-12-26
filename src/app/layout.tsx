@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import './globals.css';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -17,9 +18,19 @@ export default function RootLayout({
   return (
     <html lang="es" className="scroll-smooth">
       <body className="bg-[#faf8f5] text-stone-900 antialiased selection:bg-emerald-900 selection:text-amber-50">
-        <Header />
+        <Suspense fallback={<header className="h-20 w-full bg-emerald-950/90" />}>
+          <Header />
+        </Suspense>
         {children}
-        <Footer />
+        <Suspense
+          fallback={
+            <footer className="bg-emerald-950 px-4 py-10 text-center text-xs text-amber-50/70">
+              Finca Florícola LAG · Quito, Ecuador
+            </footer>
+          }
+        >
+          <Footer />
+        </Suspense>
       </body>
     </html>
   );

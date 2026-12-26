@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { formatearLargoTallo } from '@/data/catalogoMock';
+import { formatearLargoTallo } from '@/lib/catalogo';
 import { Categoria, Producto, TipoCatalogo } from '@/types/catalogo';
 
 interface CatalogoInteractivoProps {

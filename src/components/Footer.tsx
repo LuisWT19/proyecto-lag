@@ -1,9 +1,19 @@
 import Link from 'next/link';
-import { CONFIG_NEGOCIO_MOCK } from '@/data/catalogoMock';
+import { obtenerConfiguracionNegocio } from '@/lib/catalogo';
 
-export function Footer() {
-  const whatsappUrl = `https://wa.me/${CONFIG_NEGOCIO_MOCK.whatsapp_ventas}?text=${encodeURIComponent(
-    CONFIG_NEGOCIO_MOCK.mensaje_prefijo
+const DEFAULT_CONFIG = {
+  nombre_empresa: 'LAG',
+  ciudad_pais: 'Quito, Ecuador',
+  whatsapp_ventas: '593984761229',
+  mensaje_prefijo: 'Hola LAG, me gustaría cotizar las siguientes flores:',
+  email_contacto: 'luisguagrilla011076gmail.com',
+};
+
+export async function Footer() {
+  const config = (await obtenerConfiguracionNegocio()) ?? DEFAULT_CONFIG;
+
+  const whatsappUrl = `https://wa.me/${config.whatsapp_ventas}?text=${encodeURIComponent(
+    config.mensaje_prefijo
   )}`;
 
   return (
@@ -17,10 +27,10 @@ export function Footer() {
               </div>
               <div>
                 <p className="text-lg font-bold tracking-widest uppercase text-white">
-                  {CONFIG_NEGOCIO_MOCK.nombre_empresa}
+                  {config.nombre_empresa}
                 </p>
                 <p className="text-xs text-emerald-300">
-                  {CONFIG_NEGOCIO_MOCK.ciudad_pais}
+                  {config.ciudad_pais}
                 </p>
               </div>
             </div>
@@ -62,7 +72,7 @@ export function Footer() {
               Contacto Directo
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-emerald-100/85">
-              <li>📍 {CONFIG_NEGOCIO_MOCK.ciudad_pais}</li>
+              <li>📍 {config.ciudad_pais}</li>
               <li>
                 📱{' '}
                 <a
@@ -77,10 +87,10 @@ export function Footer() {
               <li>
                 ✉️{' '}
                 <a
-                  href={`mailto:${CONFIG_NEGOCIO_MOCK.email_contacto}`}
+                  href={`mailto:${config.email_contacto ?? DEFAULT_CONFIG.email_contacto}`}
                   className="hover:text-white"
                 >
-                  {CONFIG_NEGOCIO_MOCK.email_contacto}
+                  {config.email_contacto ?? DEFAULT_CONFIG.email_contacto}
                 </a>
               </li>
             </ul>

@@ -1,9 +1,15 @@
+import { Suspense } from 'react';
 import { CatalogoInteractivo } from '@/components/CatalogoInteractivo';
-import { CATEGORIAS_MOCK, PRODUCTOS_MOCK } from '@/data/catalogoMock';
+import { obtenerCategorias, obtenerProductos } from '@/lib/catalogo';
 
-export default function CatalogoPage() {
+async function CatalogoContenido() {
+  const [categorias, productos] = await Promise.all([
+    obtenerCategorias(),
+    obtenerProductos(),
+  ]);
+
   return (
-    <main className="overflow-x-clip">
+    <>
       <section className="flex min-h-[52vh] flex-col justify-end bg-gradient-to-br from-emerald-950 via-emerald-900 to-stone-900 px-6 pb-12 pt-28 text-amber-50">
         <div className="mx-auto w-full max-w-6xl">
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-300">
@@ -17,7 +23,7 @@ export default function CatalogoPage() {
           </p>
 
           <div className="mt-7 grid grid-cols-3 gap-3 sm:max-w-xl">
-            {CATEGORIAS_MOCK.map((cat) => (
+            {categorias.map((cat) => (
               <div
                 key={cat.id}
                 className="rounded-xl border border-amber-50/20 bg-white/10 px-4 py-3 text-center backdrop-blur-sm"
@@ -29,10 +35,25 @@ export default function CatalogoPage() {
         </div>
       </section>
 
-      <CatalogoInteractivo
-        categorias={CATEGORIAS_MOCK}
-        productos={PRODUCTOS_MOCK}
-      />
+      <CatalogoInteractivo categorias={categorias} productos={productos} />
+    </>
+  );
+}
+
+export default function CatalogoPage() {
+  return (
+    <main className="overflow-x-clip bg-[#faf8f5]">
+      <Suspense
+        fallback={
+          <section className="flex min-h-[52vh] items-center justify-center bg-gradient-to-br from-emerald-950 via-emerald-900 to-stone-900 px-6 pt-28 text-amber-50">
+            <p className="text-sm tracking-wide text-emerald-200">
+              Cargando catálogo de Finca LAG...
+            </p>
+          </section>
+        }
+      >
+        <CatalogoContenido />
+      </Suspense>
     </main>
   );
 }

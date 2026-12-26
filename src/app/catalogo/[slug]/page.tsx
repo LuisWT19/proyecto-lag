@@ -1,41 +1,60 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 import {
-  CATEGORIAS_MOCK,
-  CONFIG_NEGOCIO_MOCK,
-  PRODUCTOS_MOCK,
   formatearLargoTallo,
-} from '@/data/catalogoMock';
+  obtenerCategorias,
+  obtenerConfiguracionNegocio,
+  obtenerProductos,
+} from '@/lib/catalogo';
+import { getFlowerImageUrl } from '@/lib/cloudinary';
 
 interface DetallePageProps {
   params: Promise<{ slug: string }>;
 }
 
-export default async function ProductoDetallePage({ params }: DetallePageProps) {
+async function DetalleContenido({ params }: DetallePageProps) {
   const { slug } = await params;
-  const indice = PRODUCTOS_MOCK.findIndex((p) => p.slug === slug);
 
+  const [productos, categorias, config] = await Promise.all([
+    obtenerProductos(),
+    obtenerCategorias(),
+    obtenerConfiguracionNegocio(),
+  ]);
+
+  const indice = productos.findIndex((p) => p.slug === slug);
   if (indice === -1) {
     notFound();
   }
 
-  const producto = PRODUCTOS_MOCK[indice];
-  const categoria = CATEGORIAS_MOCK.find((c) => c.id === producto.categoria_id);
+  const producto = productos[indice];
+  const categoria = categorias.find((c) => c.id === producto.categoria_id);
   const anterior =
-    PRODUCTOS_MOCK[(indice - 1 + PRODUCTOS_MOCK.length) % PRODUCTOS_MOCK.length];
-  const siguiente = PRODUCTOS_MOCK[(indice + 1) % PRODUCTOS_MOCK.length];
-  const relacionados = PRODUCTOS_MOCK.filter(
-    (p) => p.slug !== producto.slug && p.categoria_id === producto.categoria_id
-  ).slice(0, 4);
+    productos[(indice - 1 + productos.length) % productos.length];
+  const siguiente = productos[(indice + 1) % productos.length];
+  const relacionados = productos
+    .filter(
+      (p) => p.slug !== producto.slug && p.categoria_id === producto.categoria_id
+    )
+    .slice(0, 4);
+
+  const whatsappVentas = config?.whatsapp_ventas ?? '593984761229';
+  const mensajePrefijo =
+    config?.mensaje_prefijo ?? 'Hola LAG, me gustaría cotizar las siguientes flores:';
+  const unidadEmpaque =
+    config?.unidad_empaque_label ?? 'Empaque de caja única estandarizada';
 
   const textoWhatsapp = encodeURIComponent(
-    `${CONFIG_NEGOCIO_MOCK.mensaje_prefijo}\n- Variedad: ${producto.nombre} (${producto.color ?? 'Estándar'})\n- Tallo: ${formatearLargoTallo(producto)}\n- Empaque: ${producto.medida_caja}`
+    `${mensajePrefijo}\n- Variedad: ${producto.nombre} (${producto.color ?? 'Estándar'})\n- Tallo: ${formatearLargoTallo(producto)}\n- Empaque: ${producto.medida_caja}`
   );
-  const urlWhatsapp = `https://wa.me/${CONFIG_NEGOCIO_MOCK.whatsapp_ventas}?text=${textoWhatsapp}`;
+  const urlWhatsapp = `https://wa.me/${whatsappVentas}?text=${textoWhatsapp}`;
+
+  const tieneFoto = Boolean(producto.imagen_public_id || producto.imagen_url);
+  const fotoUrl = getFlowerImageUrl(producto, { width: 900, height: 900 });
 
   return (
-    <main className="overflow-x-clip">
-      {/* Portada del producto */}
+    <>
       <section className="relative flex min-h-[64vh] flex-col justify-end bg-gradient-to-br from-emerald-950 via-emerald-900 to-stone-900 px-6 pb-14 pt-28 text-amber-50">
         <div className="mx-auto w-full max-w-6xl">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -62,18 +81,29 @@ export default async function ProductoDetallePage({ params }: DetallePageProps) 
         </div>
       </section>
 
-      {/* Ficha técnica */}
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <div className="grid gap-10 lg:grid-cols-2">
-          <div className="flex min-h-[360px] flex-col items-center justify-center rounded-3xl border border-stone-200 bg-white p-8 text-center shadow-sm">
-            <div className="flex h-52 w-52 items-center justify-center rounded-full bg-emerald-950/5 text-emerald-950">
-              <span className="px-4 text-xl font-semibold">
-                {producto.nombre}
-              </span>
-            </div>
-            <p className="mt-4 text-xs uppercase tracking-widest text-stone-400">
-              Vista previa · Fotografía en Cloudinary (Fase 3)
-            </p>
+          <div className="relative flex min-h-[360px] flex-col items-center justify-center overflow-hidden rounded-3xl border border-stone-200 bg-white p-8 text-center shadow-sm">
+            {tieneFoto ? (
+              <Image
+                src={fotoUrl}
+                alt={`${producto.nombre} - Finca LAG`}
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
+              />
+            ) : (
+              <>
+                <div className="flex h-52 w-52 items-center justify-center rounded-full bg-emerald-950/5 text-emerald-950">
+                  <span className="px-4 text-xl font-semibold">
+                    {producto.nombre}
+                  </span>
+                </div>
+                <p className="mt-4 text-xs uppercase tracking-widest text-stone-400">
+                  Fotografía pendiente en Cloudinary
+                </p>
+              </>
+            )}
           </div>
 
           <div className="flex flex-col justify-between rounded-3xl border border-stone-200 bg-white p-8 shadow-sm">
@@ -159,17 +189,15 @@ export default async function ProductoDetallePage({ params }: DetallePageProps) 
           </div>
         </div>
 
-        {/* Empaque de caja única */}
         <div className="mt-12 rounded-3xl border border-stone-200 bg-[#f3ede2] p-8">
           <h2 className="text-xl font-semibold text-emerald-950">
             Empaque y Presentación · Finca LAG
           </h2>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-stone-700">
-            Operamos con <strong>{CONFIG_NEGOCIO_MOCK.unidad_empaque_label}</strong> para comercio mayorista y también coordinamos arreglos para eventos u obsequios individuales. Los precios finales se confirman directamente con ventas.
+            Operamos con <strong>{unidadEmpaque}</strong> para comercio mayorista y también coordinamos arreglos para eventos u obsequios individuales. Los precios finales se confirman directamente con ventas.
           </p>
         </div>
 
-        {/* Productos relacionados */}
         {relacionados.length > 0 && (
           <div className="mt-14">
             <h2 className="text-2xl font-semibold text-emerald-950">
@@ -195,6 +223,24 @@ export default async function ProductoDetallePage({ params }: DetallePageProps) 
           </div>
         )}
       </section>
+    </>
+  );
+}
+
+export default function ProductoDetallePage({ params }: DetallePageProps) {
+  return (
+    <main className="overflow-x-clip bg-[#faf8f5] text-stone-900">
+      <Suspense
+        fallback={
+          <section className="flex min-h-[64vh] items-center justify-center bg-gradient-to-br from-emerald-950 via-emerald-900 to-stone-900 px-6 pt-28 text-amber-50">
+            <p className="text-sm tracking-wide text-emerald-200">
+              Cargando variedad de Finca LAG...
+            </p>
+          </section>
+        }
+      >
+        <DetalleContenido params={params} />
+      </Suspense>
     </main>
   );
 }

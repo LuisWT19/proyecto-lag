@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { CONFIG_NEGOCIO_MOCK } from '@/data/catalogoMock';
+import { Suspense } from 'react';
+import { obtenerConfiguracionNegocio } from '@/lib/catalogo';
 
 const VALORES = [
   {
@@ -20,23 +21,46 @@ const VALORES = [
   },
 ];
 
+async function HeroNosotros() {
+  const config = await obtenerConfiguracionNegocio();
+  const ciudadPais = config?.ciudad_pais ?? 'Quito, Ecuador';
+
+  return (
+    <section className="flex min-h-[62vh] flex-col justify-end bg-gradient-to-br from-emerald-950 via-emerald-900 to-stone-900 px-6 pb-16 pt-28 text-amber-50">
+      <div className="mx-auto w-full max-w-6xl">
+        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-300">
+          Quiénes Somos · {ciudadPais}
+        </p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white sm:text-5xl">
+          Finca LAG: tradición y frescura en cada tallo
+        </h1>
+        <p className="mt-4 max-w-2xl text-base text-emerald-100/90">
+          Flores que conectan: abastecimiento por tallos y diseño floral a un clic.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 export default function NosotrosPage() {
   return (
     <main className="overflow-x-clip">
-      {/* Hero */}
-      <section className="flex min-h-[62vh] flex-col justify-end bg-gradient-to-br from-emerald-950 via-emerald-900 to-stone-900 px-6 pb-16 pt-28 text-amber-50">
-        <div className="mx-auto w-full max-w-6xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-300">
-            Quiénes Somos · {CONFIG_NEGOCIO_MOCK.ciudad_pais}
-          </p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white sm:text-5xl">
-            Finca LAG: tradición y frescura en cada tallo
-          </h1>
-          <p className="mt-4 max-w-2xl text-base text-emerald-100/90">
-            Flores que conectan: abastecimiento por tallos y diseño floral a un clic.
-          </p>
-        </div>
-      </section>
+      <Suspense
+        fallback={
+          <section className="flex min-h-[62vh] flex-col justify-end bg-gradient-to-br from-emerald-950 via-emerald-900 to-stone-900 px-6 pb-16 pt-28 text-amber-50">
+            <div className="mx-auto w-full max-w-6xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-300">
+                Quiénes Somos · Quito, Ecuador
+              </p>
+              <h1 className="mt-3 text-4xl font-semibold tracking-tight text-white sm:text-5xl">
+                Finca LAG: tradición y frescura en cada tallo
+              </h1>
+            </div>
+          </section>
+        }
+      >
+        <HeroNosotros />
+      </Suspense>
 
       {/* Finca y oferta */}
       <section className="relative z-10 grid grid-cols-1 md:grid-cols-2">
